@@ -139,6 +139,38 @@
       animation: floatGentle 3.8s ease-in-out infinite;
     }
 
+    /* Room view: fade the panels out so the illustrated room can be seen and tapped */
+    .ui-layer {
+      transition: opacity 0.35s ease;
+    }
+    body.room-view .ui-layer {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+    body.room-view .ui-layer * {
+      pointer-events: none !important;
+    }
+    body.room-view {
+      overflow: hidden;
+    }
+    #showControlsBtn {
+      display: none;
+    }
+    body.room-view #showControlsBtn {
+      display: flex;
+    }
+
+    /* Popup height: dvh follows the phone's visible area (vh includes the hidden URL bar) */
+    .modal-panel {
+      max-height: 88vh;
+      max-height: 88dvh;
+    }
+
+    /* Keep the page behind an open popup from scrolling */
+    body.modal-open {
+      overflow: hidden;
+    }
+
     /* Custom warm scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -163,67 +195,66 @@
   <div class="fixed inset-0 pointer-events-none z-0 bg-gradient-to-b from-black/35 via-transparent to-black/60"></div>
 
   <!-- TOP RPG HUD & QUICK ACTIONS -->
-  <header class="relative z-20 w-full px-3 sm:px-5 pt-3">
+  <header class="ui-layer relative z-20 w-full px-3 sm:px-5 pt-3">
     <div class="max-w-7xl mx-auto flex flex-col gap-2">
       <div class="glass-warm rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         
-        <!-- Character Rank & XP -->
-        <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
-          <button id="openWardrobeAvatarBtn" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600/40 to-amber-500/30 border border-amber-300/35 flex items-center justify-center text-xl shrink-0 hover:scale-105 transition" title="Customize Lofi Girl Outfit">
+        <!-- Character Rank, XP & Gold -->
+        <div class="flex items-center gap-2.5 flex-1 min-w-0 basis-full sm:basis-0 sm:min-w-[220px]">
+          <button id="openWardrobeAvatarBtn" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600/40 to-amber-500/30 border border-amber-300/35 flex items-center justify-center text-xl shrink-0 hover:scale-105 transition" title="Customize Lofi Girl Outfit" aria-label="Customize outfit">
             🎧
           </button>
-          <div class="flex-1 max-w-[220px]">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="text-amber-300 font-mono-tech">LVL <span id="hudLevel">1</span> <span id="hudRank" class="text-amber-50 font-sans font-semibold ml-1">Cozy Scholar</span></span>
-              <span class="text-amber-200/60 font-mono-tech text-[11px]"><span id="hudXp">0</span>/<span id="hudXpNext">100</span></span>
+          <div class="flex-1 min-w-0 max-w-[220px]">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="text-amber-300 font-mono-tech truncate">LVL <span id="hudLevel">1</span> <span id="hudRank" class="text-amber-50 font-sans font-semibold ml-1">Cozy Scholar</span></span>
+              <span class="text-amber-200/60 font-mono-tech text-[11px] shrink-0"><span id="hudXp">0</span>/<span id="hudXpNext">100</span></span>
             </div>
             <div class="w-full h-1.5 bg-black/60 rounded-full mt-1.5 overflow-hidden border border-amber-200/15">
               <div id="hudXpBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-400 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
-        </div>
-
-        <!-- Room Vibe / Time of Day Switcher -->
-        <div class="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10">
-          <button data-vibe="evening" class="vibe-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40 transition flex items-center gap-1">
-            <span>🌆</span><span class="hidden md:inline">Evening Desk</span>
-          </button>
-          <button data-vibe="rainy" class="vibe-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-amber-100 border border-transparent transition flex items-center gap-1">
-            <span>🌧️</span><span class="hidden md:inline">Rainy Night</span>
-          </button>
-          <button data-vibe="ghibli" class="vibe-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-amber-100 border border-transparent transition flex items-center gap-1">
-            <span>🌅</span><span class="hidden md:inline">Ghibli Sunset</span>
-          </button>
-          <button data-vibe="sakura" class="vibe-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-amber-100 border border-transparent transition flex items-center gap-1">
-            <span>🌸</span><span class="hidden md:inline">Sakura Night</span>
-          </button>
-        </div>
-
-        <!-- Gold, Spotify Link, Wardrobe, Study Tools & Room Shop -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 font-mono-tech font-bold text-xs">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 font-mono-tech font-bold text-xs shrink-0 ml-auto" title="Gold earned from study sessions">
             <span>🪙</span>
             <span id="hudGold">40</span>
             <span class="text-[10px] opacity-80">GP</span>
           </div>
+        </div>
 
-          <button id="topSpotifyLinkBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/45 text-xs font-bold text-[#4ade80] transition flex items-center gap-1.5 active:scale-95">
-            <span>🔗</span>
-            <span class="hidden sm:inline">Spotify Link</span>
+        <!-- Room Vibe / Time of Day Switcher -->
+        <div class="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10" role="group" aria-label="Room mood">
+          <button data-vibe="evening" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Evening Desk" aria-label="Evening Desk">
+            <span aria-hidden="true">🌆</span><span class="hidden md:inline">Evening Desk</span>
+          </button>
+          <button data-vibe="rainy" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Rainy Night" aria-label="Rainy Night">
+            <span aria-hidden="true">🌧️</span><span class="hidden md:inline">Rainy Night</span>
+          </button>
+          <button data-vibe="ghibli" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Ghibli Sunset" aria-label="Ghibli Sunset">
+            <span aria-hidden="true">🌅</span><span class="hidden md:inline">Ghibli Sunset</span>
+          </button>
+          <button data-vibe="sakura" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Sakura Night" aria-label="Sakura Night">
+            <span aria-hidden="true">🌸</span><span class="hidden md:inline">Sakura Night</span>
+          </button>
+        </div>
+
+        <!-- Spotify Link, Wardrobe, Study Tools & Room Shop -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="topSpotifyLinkBtn" class="hidden sm:flex px-3 py-1.5 min-h-[36px] rounded-xl bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/45 text-xs font-bold text-[#4ade80] transition items-center gap-1.5 active:scale-95" title="Paste a Spotify link" aria-label="Paste a Spotify link">
+            <span aria-hidden="true">🔗</span>
+            <span>Spotify Link</span>
           </button>
 
-          <button id="openWardrobeBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-xs font-semibold text-rose-100 transition flex items-center gap-1.5 active:scale-95">
-            <span>👗</span>
+          <button id="openWardrobeBtn" class="min-w-[36px] min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-sm sm:text-xs font-semibold text-rose-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="Wardrobe" aria-label="Wardrobe">
+            <span aria-hidden="true">👗</span>
             <span class="hidden sm:inline">Wardrobe</span>
           </button>
 
-          <button id="openToolsBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition flex items-center gap-1.5 active:scale-95">
-            <span>🧰</span>
-            <span>Study Tools</span>
+          <button id="openToolsBtn" class="min-w-[36px] min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-sm sm:text-xs font-semibold text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="Study Tools" aria-label="Study Tools">
+            <span aria-hidden="true">🧰</span>
+            <span class="hidden sm:inline whitespace-nowrap">Study Tools</span>
           </button>
 
-          <button id="openShopBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-xs font-semibold text-amber-100 transition flex items-center gap-1.5 active:scale-95">
-            <span>🏮</span>
+          <button id="openShopBtn" class="min-w-[36px] min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-sm sm:text-xs font-semibold text-amber-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="Room Shop" aria-label="Room Shop">
+            <span aria-hidden="true">🏮</span>
             <span class="hidden sm:inline">Room</span>
           </button>
         </div>
@@ -232,32 +263,34 @@
       <!-- Pinned Focus Intention Bar -->
       <div class="glass-pill rounded-xl px-3.5 py-1.5 flex items-center justify-between gap-2 max-w-2xl mx-auto w-full">
         <div class="flex items-center gap-2 flex-1 min-w-0">
-          <span class="text-xs text-amber-300 shrink-0 font-mono-tech uppercase tracking-wider">📌 Focus Goal:</span>
+          <span class="text-xs text-amber-300 shrink-0 font-mono-tech uppercase tracking-wider">📌<span class="hidden sm:inline"> Focus Goal:</span></span>
           <input id="pinnedGoalInput" type="text" value="Finish chapter notes & practice problems" maxlength="60"
             aria-label="Pinned Focus Goal"
-            class="w-full bg-transparent text-xs sm:text-sm font-medium text-amber-50 placeholder-amber-200/40 focus:outline-none truncate" />
+            class="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-amber-50 placeholder-amber-200/40 focus:outline-none truncate" />
         </div>
-        <button id="completeGoalBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 shrink-0 transition active:scale-95">
-          ✓ Done (+35 XP)
+        <button id="completeGoalBtn" class="px-2.5 py-1 min-h-[32px] rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 shrink-0 whitespace-nowrap transition active:scale-95" aria-label="Mark focus goal done, plus 35 XP">
+          ✓ Done<span class="hidden sm:inline"> (+35 XP)</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- CENTER WORKSPACE: COMPACT FLOATING POMODORO CARD (LEFT) SO LOFI GIRL & CAT STAY VISIBLE ON RIGHT -->
-  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center lg:items-center justify-between gap-4 pointer-events-none">
+  <main class="ui-layer relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center lg:items-center justify-between gap-4 pointer-events-none">
     
+    <!-- Left column: timer card, then the Spotify mini player when one is loaded -->
+    <div class="pointer-events-auto w-full max-w-[360px] flex flex-col gap-3">
     <!-- Compact Frosted Timer & Boss Card -->
-    <div class="pointer-events-auto w-full max-w-[360px] glass-warm rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+    <div class="w-full glass-warm rounded-3xl p-4 sm:p-5 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-400 opacity-85"></div>
 
       <!-- Timer Presets -->
       <div class="flex items-center justify-between gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10 mb-3">
-        <button data-mode="focus" data-secs="1500" class="mode-btn flex-1 py-1 rounded-lg text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40 transition">Focus 25m</button>
-        <button data-mode="deep" data-secs="3000" class="mode-btn flex-1 py-1 rounded-lg text-[11px] font-semibold text-amber-100/70 hover:text-amber-100 border border-transparent transition">Deep 50m</button>
-        <button data-mode="break" data-secs="300" class="mode-btn flex-1 py-1 rounded-lg text-[11px] font-semibold text-amber-100/70 hover:text-amber-100 border border-transparent transition">Short 5m</button>
-        <button data-mode="long" data-secs="900" class="mode-btn flex-1 py-1 rounded-lg text-[11px] font-semibold text-amber-100/70 hover:text-amber-100 border border-transparent transition">Long 15m</button>
-        <button data-mode="demo" data-secs="10" class="mode-btn px-2 py-1 rounded-lg text-[11px] font-mono-tech font-bold text-emerald-300 hover:bg-emerald-500/15 border border-emerald-400/25 transition" title="Quick 10-second sprint">⚡10s</button>
+        <button data-mode="focus" data-secs="1500" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Focus 25m" aria-pressed="true"><span>Focus</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">25m</span></button>
+        <button data-mode="deep" data-secs="3000" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Deep 50m" aria-pressed="false"><span>Deep</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">50m</span></button>
+        <button data-mode="break" data-secs="300" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Short 5m" aria-pressed="false"><span>Short</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">5m</span></button>
+        <button data-mode="long" data-secs="900" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Long 15m" aria-pressed="false"><span>Long</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">15m</span></button>
+        <button data-mode="demo" data-secs="10" class="mode-btn shrink-0 min-w-[40px] min-h-[36px] px-1.5 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1 font-mono-tech" title="Quick 10-second sprint" aria-label="Quick 10-second sprint" aria-pressed="false"><span aria-hidden="true">⚡</span><span class="text-[10px] sm:text-[11px]">10s</span></button>
       </div>
 
       <!-- Circular Ring + Digital Time -->
@@ -278,7 +311,7 @@
         <div class="flex-1 bg-black/40 rounded-2xl p-3 border border-amber-200/10">
           <div class="flex items-center justify-between mb-1">
             <span class="text-[10px] font-mono-tech uppercase tracking-wider text-rose-300">Focus Boss</span>
-            <button id="rerollBossBtn" class="text-[11px] text-amber-200/60 hover:text-amber-200" title="Switch Boss">🎲</button>
+            <button id="rerollBossBtn" class="-m-2 p-2 text-[13px] leading-none text-amber-200/60 hover:text-amber-200" title="Switch Boss" aria-label="Switch boss">🎲</button>
           </div>
           <div class="flex items-center gap-2 mb-2">
             <span id="bossIcon" class="text-xl animate-float">👾</span>
@@ -299,9 +332,29 @@
           <span id="startPauseIcon">▶</span>
           <span id="startPauseText">Start Study</span>
         </button>
-        <button id="resetTimerBtn" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-200/15 text-amber-100 text-xs font-semibold transition active:scale-95" title="Reset Timer">
+        <button id="resetTimerBtn" class="min-w-[40px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-200/15 text-amber-100 text-xs font-semibold transition active:scale-95" title="Reset Timer" aria-label="Reset timer">
           ↺
         </button>
+        <button id="roomViewBtn" class="min-w-[40px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-200/15 text-amber-100 text-xs font-semibold transition active:scale-95" title="Hide controls and view the room" aria-label="Hide controls and view the room">
+          🖼️
+        </button>
+      </div>
+    </div>
+
+      <!-- Spotify mini player: sits under the timer card in the page flow, so it never covers the timer or the music bar -->
+      <div id="spotifyEmbedDrawer" class="hidden w-full glass-warm rounded-2xl p-2.5 shadow-2xl border border-[#1DB954]/40 transition-all">
+        <div class="flex items-center justify-between px-1.5 pb-2">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-[#1DB954]">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            <span>Spotify Mini Player</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="openSpotifyHubFromDrawer" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100">Change</button>
+            <button id="minimizeSpotifyDrawer" aria-label="Minimize Spotify player" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center text-xs" title="Minimize Player">▾</button>
+          </div>
+        </div>
+        <div id="spotifyIframeContainer" class="w-full rounded-xl overflow-hidden bg-black/60">
+        </div>
       </div>
     </div>
 
@@ -313,25 +366,8 @@
     </div>
   </main>
 
-  <!-- FLOATING SPOTIFY MINI EMBED DRAWER (APPEARS ABOVE NOW-PLAYING BAR WHEN SPOTIFY LINK IS ACTIVE) -->
-  <div id="spotifyEmbedDrawer" class="fixed bottom-[104px] sm:bottom-[88px] left-3 sm:left-5 z-30 hidden w-[calc(100vw-24px)] max-w-[360px] glass-warm rounded-2xl p-2.5 shadow-2xl border border-[#1DB954]/40 transition-all">
-    <div class="flex items-center justify-between px-1.5 pb-2">
-      <div class="flex items-center gap-1.5 text-xs font-bold text-[#1DB954]">
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-        <span>Spotify Mini Player</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button id="openSpotifyHubFromDrawer" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100">Change</button>
-        <button id="minimizeSpotifyDrawer" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center text-xs" title="Minimize Player">▾</button>
-      </div>
-    </div>
-    <div id="spotifyIframeContainer" class="w-full rounded-xl overflow-hidden bg-black/60">
-      <!-- Spotify iframe injected here -->
-    </div>
-  </div>
-
   <!-- COZY BOTTOM NOW-PLAYING MUSIC BAR (ALBUM COVER + PLAYBACK CONTROLLER + SPOTIFY LINK + ASMR) -->
-  <footer class="relative z-20 w-full px-3 sm:px-5 pb-3">
+  <footer class="ui-layer relative z-20 w-full px-3 sm:px-5 pb-3">
     <div class="max-w-7xl mx-auto glass-warm rounded-2xl px-3.5 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-3">
       
       <!-- LEFT: ALBUM COVER ART + VINYL DISC + TRACK / STATION METADATA -->
@@ -376,15 +412,15 @@
 
       <!-- CENTER: SOURCE PILL + PLAYBACK TRANSPORT CONTROLS + PROGRESS SCRUBBER -->
       <div class="flex flex-col items-center gap-1.5 w-full lg:w-[40%]">
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 sm:gap-3">
           <!-- Source Mode Switcher Pill -->
           <div class="flex items-center bg-black/45 p-0.5 rounded-xl border border-amber-200/10 text-[11px]">
-            <button id="switchLofiSourceBtn" class="px-2 py-1 rounded-lg font-bold bg-amber-500/25 text-amber-200 transition">
+            <button id="switchLofiSourceBtn" class="min-h-[30px] px-2 py-1 rounded-lg whitespace-nowrap font-bold bg-amber-500/25 text-amber-200 transition">
               📻 Radio
             </button>
-            <button id="switchSpotifySourceBtn" class="px-2 py-1 rounded-lg font-semibold text-amber-100/65 hover:text-white transition flex items-center gap-1">
+            <button id="switchSpotifySourceBtn" class="min-h-[30px] px-2 py-1 rounded-lg whitespace-nowrap font-semibold text-amber-100/65 hover:text-white transition flex items-center gap-1">
               <span class="w-2 h-2 rounded-full bg-[#1DB954]"></span>
-              <span>Spotify Link</span>
+              <span>Spotify<span class="hidden sm:inline"> Link</span></span>
             </button>
           </div>
 
@@ -404,7 +440,7 @@
           </button>
 
           <!-- Toggle Mini Spotify Player Button (visible when Spotify embed is loaded) -->
-          <button id="toggleSpotifyDrawerBtn" class="hidden px-2 py-1 rounded-lg bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/40 text-[#4ade80] text-[10px] font-bold transition" title="Show/Hide Spotify Embed Player">
+          <button id="toggleSpotifyDrawerBtn" class="hidden min-h-[30px] px-2 py-1 rounded-lg whitespace-nowrap bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/40 text-[#4ade80] text-[10px] font-bold transition" title="Show/Hide Spotify Embed Player">
             Player ▴
           </button>
         </div>
@@ -422,10 +458,10 @@
         
         <!-- Compact ASMR Toggles -->
         <div class="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-xl border border-amber-200/10">
-          <button data-asmr="rain" class="asmr-btn px-1.5 py-0.5 rounded-lg text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Rain on Window">🌧️</button>
-          <button data-asmr="vinyl" class="asmr-btn px-1.5 py-0.5 rounded-lg text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Warm Vinyl Crackle">📀</button>
-          <button data-asmr="pencil" class="asmr-btn px-1.5 py-0.5 rounded-lg text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Soft Pencil Writing">✏️</button>
-          <button data-asmr="night" class="asmr-btn px-1.5 py-0.5 rounded-lg text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Night Crickets">🦗</button>
+          <button data-asmr="rain" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Rain on Window">🌧️</button>
+          <button data-asmr="vinyl" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Warm Vinyl Crackle">📀</button>
+          <button data-asmr="pencil" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Soft Pencil Writing">✏️</button>
+          <button data-asmr="night" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Night Crickets">🦗</button>
         </div>
 
         <!-- Master Volume -->
@@ -454,7 +490,7 @@
   <!-- MODAL 1: SPOTIFY BY LINK & COZY AUDIO HUB (NO LOGIN REQUIRED)             -->
   <!-- ========================================================================= -->
   <div id="spotifyHubModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md">
-    <div class="glass-warm rounded-3xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] flex flex-col border border-[#1DB954]/35">
+    <div class="glass-warm rounded-3xl w-full max-w-2xl modal-panel p-4 sm:p-6 flex flex-col border border-[#1DB954]/35">
       
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-3.5 border-b border-amber-200/15">
@@ -467,7 +503,7 @@
             <p class="text-xs text-amber-200/65">Paste any Spotify link to load official cover art & stream directly—no login or Premium required.</p>
           </div>
         </div>
-        <button id="closeSpotifyHubBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+        <button id="closeSpotifyHubBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
       </div>
 
       <!-- Mode Tabs -->
@@ -484,14 +520,16 @@
       <div id="spTab-instant" class="sp-tab-panel flex-1 overflow-y-auto space-y-4 pr-1">
         <!-- Paste any Spotify Track / Album / Playlist URL -->
         <div class="p-3.5 rounded-2xl bg-black/45 border border-amber-200/15">
-          <label for="spotifyUrlInput" class="block text-xs font-bold text-amber-200 mb-1.5">Paste any Spotify Track, Album, Playlist, or Episode URL</label>
-          <div class="flex gap-2">
-            <input id="spotifyUrlInput" type="text" placeholder="https://open.spotify.com/playlist/0vvXsWCC9xrXsKd4FyS8kM"
-              class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-xs text-amber-50 placeholder-amber-200/35 focus:outline-none focus:border-[#1DB954]" />
-            <button id="loadSpotifyUrlBtn" class="px-4 py-2 rounded-xl bg-[#1DB954] hover:brightness-110 text-stone-950 font-extrabold text-xs shrink-0 transition active:scale-95">
+          <label for="spotifyUrlInput" class="block text-xs font-bold text-amber-200 mb-1.5">Paste any Spotify track, album, playlist, artist, podcast or episode link</label>
+          <form id="spotifyUrlForm" class="flex gap-2" novalidate>
+            <input id="spotifyUrlInput" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…"
+              aria-describedby="spotifyUrlError"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-base sm:text-xs text-amber-50 placeholder-amber-200/35 focus:outline-none focus:border-[#1DB954]" />
+            <button id="loadSpotifyUrlBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#1DB954] hover:brightness-110 disabled:opacity-60 text-stone-950 font-extrabold text-xs shrink-0 transition active:scale-95">
               Load Link
             </button>
-          </div>
+          </form>
+          <p id="spotifyUrlError" class="hidden text-[11px] font-semibold text-rose-300 mt-1.5" role="alert"></p>
           <p class="text-[11px] text-amber-200/55 mt-1.5">Fetches official album artwork & title onto your bottom bar, saves to your list below, and opens the mini player.</p>
         </div>
 
@@ -541,13 +579,13 @@
   <!-- MODAL 2: WARDROBE & OUTFIT CUSTOMIZER                                     -->
   <!-- ========================================================================= -->
   <div id="wardrobeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="glass-warm rounded-3xl w-full max-w-lg p-5 sm:p-6 max-h-[88vh] flex flex-col border border-rose-400/30">
+    <div class="glass-warm rounded-3xl w-full max-w-lg modal-panel p-4 sm:p-6 flex flex-col border border-rose-400/30">
       <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
         <div>
           <h2 class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span>👗</span> Lofi Girl Wardrobe</h2>
           <p class="text-xs text-amber-200/65">Updates live on the canvas while you study.</p>
         </div>
-        <button id="closeWardrobeBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+        <button id="closeWardrobeBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
       </div>
 
       <div class="overflow-y-auto py-4 space-y-4 pr-1 text-xs">
@@ -575,29 +613,29 @@
   <!-- MODAL 3: 5-TOOL STUDY & FOCUS TOOLKIT                                     -->
   <!-- ========================================================================= -->
   <div id="toolsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="glass-warm rounded-3xl w-full max-w-2xl p-5 sm:p-6 max-h-[88vh] flex flex-col border border-emerald-400/30">
+    <div class="glass-warm rounded-3xl w-full max-w-2xl modal-panel p-4 sm:p-6 flex flex-col border border-emerald-400/30">
       <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
         <div>
           <h2 class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span>🧰</span> Study & Focus Toolkit</h2>
           <p class="text-xs text-amber-200/65">Tasks, Active Recall Flashcards, Brain Dump, Notes & Box Breathing.</p>
         </div>
-        <button id="closeToolsBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+        <button id="closeToolsBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
       </div>
 
       <!-- Tool Tabs -->
       <div class="flex flex-wrap gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10 my-3">
-        <button data-tool="tasks" class="tool-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">✅ Quest Tasks</button>
-        <button data-tool="cards" class="tool-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white">🃏 Flashcards</button>
-        <button data-tool="dump" class="tool-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white">🧠 Brain Dump</button>
-        <button data-tool="notes" class="tool-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white">📓 Notes</button>
-        <button data-tool="breathe" class="tool-tab-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white">🌬️ Breathe</button>
+        <button data-tool="tasks" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">✅ Quest Tasks</button>
+        <button data-tool="cards" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">🃏 Flashcards</button>
+        <button data-tool="dump" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">🧠 Brain Dump</button>
+        <button data-tool="notes" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">📓 Notes</button>
+        <button data-tool="breathe" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">🌬️ Breathe</button>
       </div>
 
       <!-- Tool 1: Quest Tasks -->
       <div id="toolPanel-tasks" class="tool-panel flex-1 overflow-y-auto space-y-3 pr-1">
         <div class="flex gap-2">
-          <input id="newTaskInput" type="text" placeholder="Add a study task or coding milestone..."
-            class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-200/15 text-xs text-amber-50 focus:outline-none focus:border-emerald-400" />
+          <input id="newTaskInput" type="text" enterkeyhint="done" placeholder="Add a study task or coding milestone..."
+            class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-200/15 text-base sm:text-xs text-amber-50 focus:outline-none focus:border-emerald-400" />
           <button id="addTaskBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-stone-950 font-extrabold text-xs">+ Add</button>
         </div>
         <div id="taskListContainer" class="space-y-2"></div>
@@ -606,7 +644,7 @@
       <!-- Tool 2: Active Recall 3D Flashcards -->
       <div id="toolPanel-cards" class="tool-panel hidden flex-1 overflow-y-auto space-y-3 pr-1">
         <div class="flex items-center justify-between">
-          <select id="deckSelect" class="px-3 py-1.5 rounded-xl bg-black/60 border border-amber-200/20 text-xs text-amber-100">
+          <select id="deckSelect" class="px-3 py-1.5 rounded-xl bg-black/60 border border-amber-200/20 text-base sm:text-xs text-amber-100">
             <option value="js">Web Dev & JavaScript</option>
             <option value="jp">Japanese Study Vocab</option>
             <option value="focus">Focus & Neuroscience</option>
@@ -638,8 +676,8 @@
       <div id="toolPanel-dump" class="tool-panel hidden flex-1 overflow-y-auto space-y-3 pr-1">
         <p class="text-xs text-amber-200/70">Park distracting thoughts here so you stay in flow. Promote them to tasks later.</p>
         <div class="flex gap-2">
-          <input id="brainDumpInput" type="text" placeholder="Quick thought to park..."
-            class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-200/15 text-xs text-amber-50 focus:outline-none focus:border-amber-400" />
+          <input id="brainDumpInput" type="text" enterkeyhint="done" placeholder="Quick thought to park..."
+            class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-200/15 text-base sm:text-xs text-amber-50 focus:outline-none focus:border-amber-400" />
           <button id="addDumpBtn" class="px-4 py-2 rounded-xl bg-amber-400 text-stone-950 font-extrabold text-xs">Park</button>
         </div>
         <div id="brainDumpList" class="space-y-2"></div>
@@ -652,7 +690,7 @@
           <button id="exportNotesBtn" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/35 text-xs font-bold text-amber-200">⬇ Export .md</button>
         </div>
         <textarea id="studyNotesArea" rows="8" placeholder="Write formulas, code snippets, or session takeaways..."
-          class="w-full flex-1 p-3 rounded-2xl bg-black/55 border border-amber-200/15 text-xs text-amber-50 leading-relaxed focus:outline-none focus:border-amber-400"></textarea>
+          class="w-full flex-1 p-3 rounded-2xl bg-black/55 border border-amber-200/15 text-base sm:text-xs text-amber-50 leading-relaxed focus:outline-none focus:border-amber-400"></textarea>
       </div>
 
       <!-- Tool 5: 4-4-4-4 Box Breathing Reset -->
@@ -670,21 +708,26 @@
   <!-- MODAL 4: COZY ROOM SHOP                                                   -->
   <!-- ========================================================================= -->
   <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="glass-warm rounded-3xl w-full max-w-lg p-5 sm:p-6 max-h-[88vh] flex flex-col border border-amber-400/30">
+    <div class="glass-warm rounded-3xl w-full max-w-lg modal-panel p-4 sm:p-6 flex flex-col border border-amber-400/30">
       <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
         <div>
           <h2 class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span>🏮</span> Cozy Room Shop</h2>
           <p class="text-xs text-amber-200/65">Spend GP earned from study sprints to decorate your desk.</p>
         </div>
-        <button id="closeShopBtn" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+        <button id="closeShopBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
       </div>
       <div id="roomShopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto py-4 pr-1"></div>
     </div>
   </div>
 
+  <!-- RESTORE BUTTON SHOWN ONLY IN ROOM VIEW -->
+  <button id="showControlsBtn" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 glass-pill px-4 py-2.5 rounded-full text-xs font-bold text-amber-100 border border-amber-400/40 shadow-xl items-center gap-2 active:scale-95" aria-label="Show controls">
+    <span aria-hidden="true">🎛️</span> Show controls
+  </button>
+
   <!-- FLOATING TOAST NOTIFICATION -->
-  <div id="cozyToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
-    <div id="cozyToastText" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-amber-200 border border-amber-400/40 shadow-xl">
+  <div id="cozyToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 w-max max-w-[calc(100vw-32px)]" role="status" aria-live="polite">
+    <div id="cozyToastText" class="glass-pill !bg-stone-950/90 px-4 py-2 rounded-2xl text-xs font-bold text-amber-200 text-center border border-amber-400/40 shadow-xl">
       Purrr... +1 Cozy Focus!
     </div>
   </div>
@@ -950,9 +993,15 @@
     let localAudioEl = new Audio();
     let localTrackName = "";
 
+    const SPOTIFY_TYPES = "track|album|playlist|episode|artist|show";
+
+    // Accepts web links (with or without intl-xx, /embed/, ?si= tracking), spotify: URIs,
+    // and share text that has a link somewhere inside it.
     function parseSpotifyUrl(rawUrl) {
       const clean = (rawUrl || "").trim();
-      const match = clean.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+      const webMatch = clean.match(new RegExp(`open\\.spotify\\.com\\/(?:intl-[a-zA-Z-]+\\/)?(?:embed\\/)?(${SPOTIFY_TYPES})\\/([a-zA-Z0-9]{10,})`));
+      const uriMatch = clean.match(new RegExp(`spotify:(${SPOTIFY_TYPES}):([a-zA-Z0-9]{10,})`));
+      const match = webMatch || uriMatch;
       if (match) {
         return {
           type: match[1],
@@ -962,6 +1011,29 @@
         };
       }
       return null;
+    }
+
+    // Explains why a pasted link can't be used, or returns "" when it can.
+    function describeSpotifyLinkProblem(rawUrl) {
+      const clean = (rawUrl || "").trim();
+      if (!clean) return "Paste a Spotify link first.";
+      if (parseSpotifyUrl(clean)) return "";
+      // The Spotify phone app shares short links that only Spotify's own app can open,
+      // and the browser isn't allowed to look up where they point.
+      if (/spotify\.link\/|spotify\.app\.link\//i.test(clean)) {
+        return "That's a Spotify short link (spotify.link). Open it once, then copy the full open.spotify.com address from the browser and paste that here.";
+      }
+      if (/spotify\.com/i.test(clean)) {
+        return "This Spotify page can't be played here. Use a track, album, playlist, artist, podcast or episode link.";
+      }
+      return "That doesn't look like a Spotify link. It should start with https://open.spotify.com/…";
+    }
+
+    function buildSpotifyIframe(parsed) {
+      const container = document.getElementById("spotifyIframeContainer");
+      const height = parsed.type === "track" ? "80" : "152";
+      container.innerHTML = `<iframe title="Spotify player" style="border-radius:12px" src="${parsed.embedSrc}" width="100%" height="${height}" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      document.getElementById("toggleSpotifyDrawerBtn").classList.remove("hidden");
     }
 
     function saveSpotifyLinkToHistory(url, title, cover) {
@@ -975,27 +1047,30 @@
     async function activateSpotifyEmbed(rawUrl, fallbackTitle = "Spotify Study Playlist", shouldSaveHistory = true) {
       const parsed = parseSpotifyUrl(rawUrl);
       if (!parsed) {
-        showToast("⚠️ Please paste a valid open.spotify.com track, album, or playlist link.");
-        return;
+        showToast(`⚠️ ${describeSpotifyLinkProblem(rawUrl)}`);
+        return false;
       }
 
       stopLofiSynth();
       localAudioEl.pause();
 
+      const isNewLink = state.spotify.embedUrl !== parsed.canonicalUrl;
       state.spotify.mode = "spotify_embed";
       state.spotify.embedUrl = parsed.canonicalUrl;
       state.spotify.embedTitle = fallbackTitle;
+      if (isNewLink) state.spotify.embedCover = "";
       saveState();
 
-      const container = document.getElementById("spotifyIframeContainer");
-      const height = parsed.type === "track" ? "80" : "152";
-      container.innerHTML = `<iframe style="border-radius:12px" src="${parsed.embedSrc}" width="100%" height="${height}" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
-
+      buildSpotifyIframe(parsed);
       document.getElementById("spotifyEmbedDrawer").classList.remove("hidden");
-      document.getElementById("toggleSpotifyDrawerBtn").classList.remove("hidden");
+      updateNowPlayingBarUI(true);
 
+      // Title and cover art are a nice-to-have: give up after 6s so a slow network never blocks the player.
       try {
-        const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(parsed.canonicalUrl)}`);
+        const ctrl = new AbortController();
+        const timeout = setTimeout(() => ctrl.abort(), 6000);
+        const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(parsed.canonicalUrl)}`, { signal: ctrl.signal });
+        clearTimeout(timeout);
         if (res.ok) {
           const data = await res.json();
           state.spotify.embedTitle = data.title || fallbackTitle;
@@ -1006,12 +1081,16 @@
         console.warn("Spotify oEmbed fallback used:", e);
       }
 
+      // The user may have switched to another source while the title was loading.
+      if (state.spotify.mode !== "spotify_embed" || state.spotify.embedUrl !== parsed.canonicalUrl) return true;
+
       if (shouldSaveHistory) {
         saveSpotifyLinkToHistory(parsed.canonicalUrl, state.spotify.embedTitle, state.spotify.embedCover);
       }
 
       updateNowPlayingBarUI(true);
       showToast(`🟢 Loaded "${state.spotify.embedTitle}" on Spotify!`);
+      return true;
     }
 
     function getAllSpotifyPlaylistPool() {
@@ -1043,6 +1122,12 @@
       night: { active: false, gain: null }
     };
 
+    // iPhone: without this, Web Audio follows the ring/silent switch and stays mute in silent mode.
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {}
+
+    // Must be called from inside a tap/click handler: phones only let audio start from a user gesture.
     function ensureAudioContext() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -1051,11 +1136,28 @@
         masterGain.gain.value = parseFloat(document.getElementById("masterVolumeSlider").value);
         masterGain.connect(audioCtx.destination);
       }
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      // iOS reports "interrupted" after a call, Siri or switching apps; treat it like "suspended".
+      if (audioCtx.state !== "running") {
+        // Playing a one-sample silent buffer inside the gesture is what actually unlocks audio on older iOS.
+        const silent = audioCtx.createBufferSource();
+        silent.buffer = audioCtx.createBuffer(1, 1, 22050);
+        silent.connect(audioCtx.destination);
+        silent.start(0);
+        return audioCtx.resume().catch(() => {});
+      }
+      return Promise.resolve();
     }
 
+    // If the phone paused audio in the background, wake it up on the next tap anywhere.
+    ["pointerdown", "keydown"].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        const needsAudio = isLofiPlaying || Object.values(asmrState).some((c) => c.active);
+        if (audioCtx && needsAudio && audioCtx.state !== "running") ensureAudioContext();
+      }, { capture: true });
+    });
+
     function startLofiSynth() {
-      ensureAudioContext();
+      const unlocked = ensureAudioContext();
       localAudioEl.pause();
       state.spotify.mode = "lofi";
       saveState();
@@ -1066,9 +1168,14 @@
       const stepMs = (60 / station.bpm / 2) * 1000;
 
       clearInterval(lofiStepTimer);
-      playLofiStep();
-      lofiStepTimer = setInterval(playLofiStep, stepMs);
       updateNowPlayingBarUI(true);
+      // Start the beat only once the audio clock is running, so the first bar isn't scheduled into silence.
+      unlocked.then(() => {
+        if (!isLofiPlaying || state.spotify.mode !== "lofi") return;
+        clearInterval(lofiStepTimer);
+        playLofiStep();
+        lofiStepTimer = setInterval(playLofiStep, stepMs);
+      });
     }
 
     function stopLofiSynth() {
@@ -1236,6 +1343,7 @@
       ch.gain.gain.setTargetAtTime(ch.active ? 0.35 : 0, audioCtx.currentTime, 0.15);
       btnEl.classList.toggle("bg-amber-500/30", ch.active);
       btnEl.classList.toggle("text-amber-200", ch.active);
+      btnEl.setAttribute("aria-pressed", String(ch.active));
     }
 
     // ---------------------------------------------------------------------------
@@ -1406,7 +1514,9 @@
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
 
-      const hit = (box) => box && x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
+      // Fingers are less precise than a mouse, so give touch taps a little extra room around each object.
+      const pad = window.matchMedia("(pointer: coarse)").matches ? 12 : 0;
+      const hit = (box) => box && x >= box.x - pad && x <= box.x + box.w + pad && y >= box.y - pad && y <= box.y + box.h + pad;
 
       if (hit(interactiveZones.cat)) {
         catPurrTimer = 95;
@@ -1433,7 +1543,7 @@
         showToast("☕ Warm tea steam rises...");
       } else if (hit(interactiveZones.notebook)) {
         girlNodTimer = 60;
-        openModal("toolsModal");
+        openToolsModal();
       } else if (hit(interactiveZones.laptop)) {
         renderSpotifyHub();
         openModal("spotifyHubModal");
@@ -2685,16 +2795,79 @@
       });
     }
 
+    const MODAL_IDS = ["spotifyHubModal", "wardrobeModal", "toolsModal", "shopModal"];
+    let modalReturnFocus = null;
+
     function openModal(id) {
+      // Only one popup at a time, so a second one never stacks invisibly under the first.
+      MODAL_IDS.forEach((other) => { if (other !== id) closeModal(other, false); });
       const el = document.getElementById(id);
+      if (!el.classList.contains("hidden")) return;
+      modalReturnFocus = document.activeElement;
       el.classList.remove("hidden");
       el.classList.add("flex");
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      document.body.classList.add("modal-open");
+      const closeBtn = el.querySelector('button[aria-label="Close"]');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
 
-    function closeModal(id) {
+    function closeModal(id, restoreFocus = true) {
       const el = document.getElementById(id);
+      if (el.classList.contains("hidden")) return;
       el.classList.add("hidden");
       el.classList.remove("flex");
+      if (!MODAL_IDS.some((m) => !document.getElementById(m).classList.contains("hidden"))) {
+        document.body.classList.remove("modal-open");
+      }
+      if (restoreFocus && modalReturnFocus && document.contains(modalReturnFocus)) {
+        modalReturnFocus.focus({ preventScroll: true });
+      }
+    }
+
+    // Tap the dark area outside a popup, or press Escape, to close it.
+    MODAL_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("click", (e) => {
+        if (e.target === el) closeModal(id);
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const open = MODAL_IDS.find((id) => !document.getElementById(id).classList.contains("hidden"));
+      if (open) closeModal(open);
+      else if (document.body.classList.contains("room-view")) setRoomView(false);
+    });
+
+    // Swaps the highlighted/plain classes across a group of buttons. Every class a button can
+    // have in either state is listed, so switching never leaves a stray border or color behind.
+    function setActiveButton(buttons, activeBtn, activeClasses, inactiveClasses) {
+      buttons.forEach((b) => {
+        const on = b === activeBtn;
+        activeClasses.forEach((c) => b.classList.toggle(c, on));
+        inactiveClasses.forEach((c) => b.classList.toggle(c, !on));
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    function openToolsModal() {
+      renderTasks();
+      renderFlashcard();
+      renderBrainDump();
+      document.getElementById("studyNotesArea").value = state.notes;
+      openModal("toolsModal");
+    }
+
+    function setRoomView(on) {
+      document.body.classList.toggle("room-view", on);
+      if (on) {
+        MODAL_IDS.forEach((id) => closeModal(id, false));
+        document.getElementById("showControlsBtn").focus({ preventScroll: true });
+        showToast("Tap the cat, lamp, mug, headphones or notebook ✨");
+      } else {
+        document.getElementById("roomViewBtn").focus({ preventScroll: true });
+      }
     }
 
     function escapeHtml(s) {
@@ -2740,11 +2913,13 @@
       if (state.spotify.mode === "spotify_embed") {
         const drawer = document.getElementById("spotifyEmbedDrawer");
         drawer.classList.toggle("hidden");
-        showToast("Use the Spotify mini player above to play/pause!");
+        if (!drawer.classList.contains("hidden")) {
+          drawer.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          showToast("Use the Spotify mini player to play/pause!");
+        }
       } else if (state.spotify.mode === "local_mp3" && localAudioEl.src) {
         if (localAudioEl.paused) {
-          localAudioEl.play();
-          updateNowPlayingBarUI(true);
+          playLocalAudio();
         } else {
           localAudioEl.pause();
           updateNowPlayingBarUI(false);
@@ -2811,24 +2986,41 @@
       localAudioEl.volume = vol;
     });
 
+    // play() can be refused (format not supported, phone blocked it); only show "playing" once it really is.
+    function playLocalAudio() {
+      return localAudioEl.play().then(
+        () => updateNowPlayingBarUI(true),
+        (err) => {
+          updateNowPlayingBarUI(false);
+          showToast(err && err.name === "NotAllowedError"
+            ? "▶ Tap play to start your file."
+            : "⚠️ This audio file can't be played here. Try an MP3, M4A or WAV.");
+        }
+      );
+    }
+
     function handleLocalAudioUpload(file) {
       if (!file) return;
       stopLofiSynth();
       document.getElementById("spotifyEmbedDrawer").classList.add("hidden");
       localTrackName = file.name.replace(/\.[^/.]+$/, "");
+      if (localAudioEl.src.startsWith("blob:")) URL.revokeObjectURL(localAudioEl.src);
       localAudioEl.src = URL.createObjectURL(file);
-      localAudioEl.play();
       state.spotify.mode = "local_mp3";
-      updateNowPlayingBarUI(true);
-      showToast(`🎵 Playing local file: ${localTrackName}`);
+      saveState();
+      updateNowPlayingBarUI(false);
+      playLocalAudio().then(() => {
+        if (!localAudioEl.paused) showToast(`🎵 Playing local file: ${localTrackName}`);
+      });
     }
 
-    document.getElementById("localMp3Input").addEventListener("change", (e) => {
-      handleLocalAudioUpload(e.target.files[0]);
-    });
-    document.getElementById("modalLocalMp3Input").addEventListener("change", (e) => {
-      handleLocalAudioUpload(e.target.files[0]);
-      closeModal("spotifyHubModal");
+    ["localMp3Input", "modalLocalMp3Input"].forEach((inputId) => {
+      document.getElementById(inputId).addEventListener("change", (e) => {
+        handleLocalAudioUpload(e.target.files[0]);
+        // Clear the picker so choosing the same file again still works.
+        e.target.value = "";
+        closeModal("spotifyHubModal");
+      });
     });
 
     document.querySelectorAll(".asmr-btn").forEach((btn) => {
@@ -2861,10 +3053,31 @@
       document.getElementById("spotifyEmbedDrawer").classList.toggle("hidden");
     });
 
-    document.getElementById("loadSpotifyUrlBtn").addEventListener("click", () => {
-      const url = document.getElementById("spotifyUrlInput").value;
-      activateSpotifyEmbed(url, "Spotify Track / Playlist", true);
+    // Pressing Enter / Go on the phone keyboard submits too. A bad link keeps the popup open
+    // with the reason shown under the box, so the typed text isn't lost.
+    const spotifyUrlInput = document.getElementById("spotifyUrlInput");
+    const spotifyUrlError = document.getElementById("spotifyUrlError");
+    function showSpotifyUrlError(msg) {
+      spotifyUrlError.textContent = msg;
+      spotifyUrlError.classList.toggle("hidden", !msg);
+      spotifyUrlInput.classList.toggle("border-rose-400", !!msg);
+      spotifyUrlInput.setAttribute("aria-invalid", String(!!msg));
+    }
+    spotifyUrlInput.addEventListener("input", () => showSpotifyUrlError(""));
+    document.getElementById("spotifyUrlForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const url = spotifyUrlInput.value;
+      const problem = describeSpotifyLinkProblem(url);
+      if (problem) {
+        showSpotifyUrlError(problem);
+        spotifyUrlInput.focus();
+        return;
+      }
+      showSpotifyUrlError("");
+      spotifyUrlInput.value = "";
+      spotifyUrlInput.blur();
       closeModal("spotifyHubModal");
+      activateSpotifyEmbed(url, "Spotify Track / Playlist", true);
     });
 
     document.getElementById("clearSavedLinksBtn").addEventListener("click", () => {
@@ -2876,12 +3089,11 @@
 
     document.querySelectorAll(".sp-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".sp-tab-btn").forEach((b) => {
-          b.classList.remove("bg-[#1DB954]/25", "text-[#4ade80]", "border-[#1DB954]/40");
-          b.classList.add("text-amber-100/70", "border-transparent");
-        });
-        btn.classList.add("bg-[#1DB954]/25", "text-[#4ade80]", "border-[#1DB954]/40");
-        btn.classList.remove("text-amber-100/70", "border-transparent");
+        setActiveButton(
+          document.querySelectorAll(".sp-tab-btn"), btn,
+          ["bg-[#1DB954]/25", "text-[#4ade80]", "border-[#1DB954]/40", "font-bold"],
+          ["text-amber-100/70", "border-transparent", "font-semibold"]
+        );
 
         document.querySelectorAll(".sp-tab-panel").forEach((p) => p.classList.add("hidden"));
         document.getElementById(`spTab-${btn.dataset.spTab}`).classList.remove("hidden");
@@ -2889,60 +3101,97 @@
     });
 
     // Timer & RPG Controls
+    let timerMode = "focus";
+    let timerEndsAt = 0;
+    let focusCycle = 1;
+    const FOCUS_MODES = ["focus", "deep", "demo"];
+
+    function syncModeButtons() {
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        const on = b.dataset.mode === timerMode;
+        const isDemo = b.dataset.mode === "demo";
+        b.classList.toggle("bg-amber-500/25", on);
+        b.classList.toggle("text-amber-200", on);
+        b.classList.toggle("border-amber-400/40", on);
+        b.classList.toggle("text-amber-100/70", !on && !isDemo);
+        b.classList.toggle("hover:text-amber-100", !on && !isDemo);
+        b.classList.toggle("border-transparent", !on && !isDemo);
+        b.classList.toggle("text-emerald-300", !on && isDemo);
+        b.classList.toggle("border-emerald-400/25", !on && isDemo);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    function setStartButton(label, icon) {
+      document.getElementById("startPauseText").textContent = label;
+      document.getElementById("startPauseIcon").textContent = icon;
+    }
+
+    function stopTimer(label) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      setStartButton(label, "▶");
+    }
+
+    // Count down against the clock rather than counting ticks: phones slow down or freeze
+    // timers when the screen locks or you switch apps, and the countdown must not fall behind.
+    function tickTimer() {
+      timerSecs = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      updateTimerDisplay();
+      if (timerSecs <= 0) finishTimer();
+    }
+
+    function finishTimer() {
+      stopTimer("Start Study");
+      if (FOCUS_MODES.includes(timerMode)) {
+        grantRewards(50, 25, "⚔️ Boss Defeated!");
+        bossIndex = (bossIndex + 1) % BOSSES.length;
+        document.getElementById("bossName").textContent = BOSSES[bossIndex].name;
+        document.getElementById("bossIcon").textContent = BOSSES[bossIndex].icon;
+        focusCycle = (focusCycle % 4) + 1;
+        document.getElementById("cycleBadge").textContent = `CYCLE ${focusCycle}/4`;
+      } else {
+        showToast("☕ Break's over. Ready for the next focus block?");
+      }
+      timerSecs = totalTimerSecs;
+      updateTimerDisplay();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && timerRunning) tickTimer();
+    });
+
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        clearInterval(timerInterval);
-        timerRunning = false;
-        document.getElementById("startPauseText").textContent = "Start Study";
-        document.getElementById("startPauseIcon").textContent = "▶";
+        stopTimer("Start Study");
+        timerMode = btn.dataset.mode;
         totalTimerSecs = parseInt(btn.dataset.secs, 10);
         timerSecs = totalTimerSecs;
-        document.querySelectorAll(".mode-btn").forEach((b) => {
-          b.classList.remove("bg-amber-500/25", "text-amber-200", "border-amber-400/40");
-        });
-        btn.classList.add("bg-amber-500/25", "text-amber-200", "border-amber-400/40");
+        syncModeButtons();
         updateTimerDisplay();
       });
     });
 
     document.getElementById("startPauseBtn").addEventListener("click", () => {
       if (timerRunning) {
-        clearInterval(timerInterval);
-        timerRunning = false;
-        document.getElementById("startPauseText").textContent = "Resume";
-        document.getElementById("startPauseIcon").textContent = "▶";
+        stopTimer("Resume");
       } else {
         timerRunning = true;
-        document.getElementById("startPauseText").textContent = "Pause";
-        document.getElementById("startPauseIcon").textContent = "⏸";
-        timerInterval = setInterval(() => {
-          if (timerSecs > 0) {
-            timerSecs--;
-            updateTimerDisplay();
-          } else {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            document.getElementById("startPauseText").textContent = "Start Study";
-            document.getElementById("startPauseIcon").textContent = "▶";
-            grantRewards(50, 25, "⚔️ Boss Defeated!");
-            bossIndex = (bossIndex + 1) % BOSSES.length;
-            document.getElementById("bossName").textContent = BOSSES[bossIndex].name;
-            document.getElementById("bossIcon").textContent = BOSSES[bossIndex].icon;
-            timerSecs = totalTimerSecs;
-            updateTimerDisplay();
-          }
-        }, 1000);
+        setStartButton("Pause", "⏸");
+        timerEndsAt = Date.now() + timerSecs * 1000;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(tickTimer, 250);
       }
     });
 
     document.getElementById("resetTimerBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      document.getElementById("startPauseText").textContent = "Start Study";
-      document.getElementById("startPauseIcon").textContent = "▶";
+      stopTimer("Start Study");
       timerSecs = totalTimerSecs;
       updateTimerDisplay();
     });
+
+    document.getElementById("roomViewBtn").addEventListener("click", () => setRoomView(true));
+    document.getElementById("showControlsBtn").addEventListener("click", () => setRoomView(false));
 
     document.getElementById("rerollBossBtn").addEventListener("click", () => {
       bossIndex = (bossIndex + 1) % BOSSES.length;
@@ -2962,7 +3211,9 @@
         b.classList.toggle("text-amber-200", active);
         b.classList.toggle("border-amber-400/40", active);
         b.classList.toggle("text-amber-100/70", !active);
+        b.classList.toggle("hover:text-amber-100", !active);
         b.classList.toggle("border-transparent", !active);
+        b.setAttribute("aria-pressed", String(active));
       });
     }
 
@@ -2979,13 +3230,7 @@
     document.getElementById("openWardrobeAvatarBtn").addEventListener("click", () => { renderWardrobe(); openModal("wardrobeModal"); });
     document.getElementById("closeWardrobeBtn").addEventListener("click", () => closeModal("wardrobeModal"));
 
-    document.getElementById("openToolsBtn").addEventListener("click", () => {
-      renderTasks();
-      renderFlashcard();
-      renderBrainDump();
-      document.getElementById("studyNotesArea").value = state.notes;
-      openModal("toolsModal");
-    });
+    document.getElementById("openToolsBtn").addEventListener("click", openToolsModal);
     document.getElementById("closeToolsBtn").addEventListener("click", () => closeModal("toolsModal"));
 
     document.getElementById("openShopBtn").addEventListener("click", () => { renderRoomShop(); openModal("shopModal"); });
@@ -2994,10 +3239,11 @@
     // Study Tools Sub-tabs
     document.querySelectorAll(".tool-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tool-tab-btn").forEach((b) => {
-          b.classList.remove("bg-emerald-500/25", "text-emerald-200", "border-emerald-400/40");
-        });
-        btn.classList.add("bg-emerald-500/25", "text-emerald-200", "border-emerald-400/40");
+        setActiveButton(
+          document.querySelectorAll(".tool-tab-btn"), btn,
+          ["bg-emerald-500/25", "text-emerald-200", "border-emerald-400/40", "font-bold"],
+          ["text-amber-100/70", "hover:text-white", "border-transparent", "font-semibold"]
+        );
         document.querySelectorAll(".tool-panel").forEach((p) => p.classList.add("hidden"));
         document.getElementById(`toolPanel-${btn.dataset.tool}`).classList.remove("hidden");
       });
@@ -3076,16 +3322,34 @@
       breatheInterval = setInterval(runPhase, 4000);
     });
 
+    // Enter on a phone or desktop keyboard adds the task / parks the thought.
+    [["newTaskInput", "addTaskBtn"], ["brainDumpInput", "addDumpBtn"]].forEach(([inputId, btnId]) => {
+      document.getElementById(inputId).addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          document.getElementById(btnId).click();
+        }
+      });
+    });
+
     // Boot Application
     window.addEventListener("resize", resizeStudyCanvas);
-    window.onload = function () {
-      resizeStudyCanvas();
-      syncVibeButtons();
-      updateHud();
-      updateTimerDisplay();
-      updateNowPlayingBarUI(false);
-      requestAnimationFrame(drawStudyRoom);
-    };
+    // This script sits at the end of <body>, so the page is ready now. Starting here instead of on
+    // window "load" means the room appears without waiting for web fonts on a slow connection.
+    resizeStudyCanvas();
+    syncVibeButtons();
+    syncModeButtons();
+    updateHud();
+    updateTimerDisplay();
+    // After a reload in Spotify mode, rebuild the player (kept minimized) so the play button
+    // has a real player to show instead of an empty box.
+    if (state.spotify.mode === "spotify_embed") {
+      const savedSpotify = parseSpotifyUrl(state.spotify.embedUrl);
+      if (savedSpotify) buildSpotifyIframe(savedSpotify);
+      else state.spotify.mode = "lofi";
+    }
+    updateNowPlayingBarUI(false);
+    requestAnimationFrame(drawStudyRoom);
   </script>
 </body>
 </html>
