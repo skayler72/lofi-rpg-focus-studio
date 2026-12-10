@@ -1,0 +1,15 @@
+# Netlify serves the static app from public/ and runs the API from netlify/functions/.
+# There is no front-end build step; Netlify installs package.json dependencies for the functions.
+# Database migrations in netlify/database/migrations/ are applied automatically on deploy.
+
+[build]
+  publish = "public"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Account data must never be cached by the browser or a CDN.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

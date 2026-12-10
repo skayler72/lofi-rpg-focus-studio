@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lofi Girl Study & RPG Focus Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="relative min-h-screen flex flex-col justify-between selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- Full-Screen Animated Lofi Girl & Cozy Study Sanctuary Canvas -->
+  <canvas id="studyCanvas" class="fixed inset-0 w-full h-full z-0 cursor-pointer"></canvas>
+
+  <!-- Subtle Edge Vignette for UI Readability -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-gradient-to-b from-black/35 via-transparent to-black/60"></div>
+
+  <!-- TOP RPG HUD & QUICK ACTIONS -->
+  <header class="ui-layer relative z-20 w-full px-3 sm:px-5 pt-3">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2">
+      <div class="glass-warm rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        
+        <!-- Character Rank, XP & Gold -->
+        <div class="flex items-center gap-2.5 flex-1 min-w-0 basis-full sm:basis-0 sm:min-w-[220px]">
+          <button id="accountBtn" class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600/40 to-amber-500/30 border border-amber-300/35 flex items-center justify-center text-xl font-extrabold text-amber-50 shrink-0 hover:scale-105 transition" title="Log in or sign up" aria-label="Account: log in or sign up">
+            <span id="accountBtnIcon" aria-hidden="true">👤</span>
+            <span id="accountSyncDot" class="hidden absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-stone-950 bg-emerald-400" aria-hidden="true"></span>
+          </button>
+          <div class="flex-1 min-w-0 max-w-[220px]">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="text-amber-300 font-mono-tech truncate">LVL <span id="hudLevel">1</span> <span id="hudRank" class="text-amber-50 font-sans font-semibold ml-1">Cozy Scholar</span></span>
+              <span class="text-amber-200/60 font-mono-tech text-[11px] shrink-0"><span id="hudXp">0</span>/<span id="hudXpNext">100</span></span>
+            </div>
+            <div class="w-full h-1.5 bg-black/60 rounded-full mt-1.5 overflow-hidden border border-amber-200/15">
+              <div id="hudXpBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 font-mono-tech font-bold text-xs shrink-0 ml-auto" title="Gold earned from study sessions">
+            <span>🪙</span>
+            <span id="hudGold">40</span>
+            <span class="text-[10px] opacity-80">GP</span>
+          </div>
+        </div>
+
+        <!-- Room Vibe / Time of Day Switcher -->
+        <div class="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10" role="group" aria-label="Room mood">
+          <button data-vibe="evening" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Evening Desk" aria-label="Evening Desk">
+            <span aria-hidden="true">🌆</span><span class="hidden md:inline">Evening Desk</span>
+          </button>
+          <button data-vibe="rainy" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Rainy Night" aria-label="Rainy Night">
+            <span aria-hidden="true">🌧️</span><span class="hidden md:inline">Rainy Night</span>
+          </button>
+          <button data-vibe="ghibli" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Ghibli Sunset" aria-label="Ghibli Sunset">
+            <span aria-hidden="true">🌅</span><span class="hidden md:inline">Ghibli Sunset</span>
+          </button>
+          <button data-vibe="sakura" class="vibe-btn min-w-[32px] min-h-[34px] px-1.5 md:px-2.5 py-1 rounded-lg text-sm md:text-xs font-semibold border transition flex items-center justify-center gap-1" title="Sakura Night" aria-label="Sakura Night">
+            <span aria-hidden="true">🌸</span><span class="hidden md:inline">Sakura Night</span>
+          </button>
+        </div>
+
+        <!-- Spotify Link, Wardrobe, Study Tools & Room Shop -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="topSpotifyLinkBtn" class="hidden sm:flex px-3 py-1.5 min-h-[36px] rounded-xl bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/45 text-xs font-bold text-[#4ade80] transition items-center gap-1.5 active:scale-95" title="Paste a Spotify link" aria-label="Paste a Spotify link">
+            <span aria-hidden="true">🔗</span>
+            <span>Spotify Link</span>
+          </button>
+
+          <button id="openWardrobeBtn" class="min-w-[36px] min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-sm sm:text-xs font-semibold text-rose-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="Wardrobe" aria-label="Wardrobe">
+            <span aria-hidden="true">👗</span>
+            <span class="hidden sm:inline">Wardrobe</span>
+          </button>
+
+          <button id="openToolsBtn" class="min-w-[36px] min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-sm sm:text-xs font-semibold text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="Study Tools" aria-label="Study Tools">
+            <span aria-hidden="true">🧰</span>
+            <span class="hidden sm:inline whitespace-nowrap">Study Tools</span>
+          </button>
+
+          <button id="openShopBtn" class="min-w-[36px] min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-sm sm:text-xs font-semibold text-amber-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="Room Shop" aria-label="Room Shop">
+            <span aria-hidden="true">🏮</span>
+            <span class="hidden sm:inline">Room</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Focus Intention Bar -->
+      <div class="glass-pill rounded-xl px-3.5 py-1.5 flex items-center justify-between gap-2 max-w-2xl mx-auto w-full">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <span class="text-xs text-amber-300 shrink-0 font-mono-tech uppercase tracking-wider">📌<span class="hidden sm:inline"> Focus Goal:</span></span>
+          <input id="pinnedGoalInput" type="text" value="Finish chapter notes & practice problems" maxlength="60"
+            aria-label="Pinned Focus Goal"
+            class="w-full min-w-0 bg-transparent text-base sm:text-sm font-medium text-amber-50 placeholder-amber-200/40 focus:outline-none truncate" />
+        </div>
+        <button id="completeGoalBtn" class="px-2.5 py-1 min-h-[32px] rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 shrink-0 whitespace-nowrap transition active:scale-95" aria-label="Mark focus goal done, plus 35 XP">
+          ✓ Done<span class="hidden sm:inline"> (+35 XP)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTER WORKSPACE: COMPACT FLOATING POMODORO CARD (LEFT) SO LOFI GIRL & CAT STAY VISIBLE ON RIGHT -->
+  <main class="ui-layer relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center lg:items-center justify-between gap-4 pointer-events-none">
+    
+    <!-- Left column: timer card, then the Spotify mini player when one is loaded -->
+    <div class="pointer-events-auto w-full max-w-[360px] flex flex-col gap-3">
+    <!-- Compact Frosted Timer & Boss Card -->
+    <div class="w-full glass-warm rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-400 opacity-85"></div>
+
+      <!-- Timer Presets -->
+      <div class="flex items-center justify-between gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10 mb-3">
+        <button data-mode="focus" data-secs="1500" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Focus 25m" aria-pressed="true"><span>Focus</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">25m</span></button>
+        <button data-mode="deep" data-secs="3000" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Deep 50m" aria-pressed="false"><span>Deep</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">50m</span></button>
+        <button data-mode="break" data-secs="300" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Short 5m" aria-pressed="false"><span>Short</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">5m</span></button>
+        <button data-mode="long" data-secs="900" class="mode-btn flex-1 min-w-0 min-h-[36px] px-1 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1" aria-label="Long 15m" aria-pressed="false"><span>Long</span><span class="text-[10px] sm:text-[11px] opacity-80 font-mono-tech">15m</span></button>
+        <button data-mode="demo" data-secs="10" class="mode-btn shrink-0 min-w-[40px] min-h-[36px] px-1.5 py-1 rounded-lg text-[11px] font-bold leading-tight whitespace-nowrap border transition flex flex-col sm:flex-row items-center justify-center sm:gap-1 font-mono-tech" title="Quick 10-second sprint" aria-label="Quick 10-second sprint" aria-pressed="false"><span aria-hidden="true">⚡</span><span class="text-[10px] sm:text-[11px]">10s</span></button>
+      </div>
+
+      <!-- Circular Ring + Digital Time -->
+      <div class="flex items-center justify-between gap-3 my-1">
+        <div class="relative w-32 h-32 flex items-center justify-center shrink-0">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="60" stroke="rgba(253, 224, 171, 0.14)" stroke-width="8" fill="rgba(10, 8, 16, 0.55)" />
+            <circle id="timerRing" cx="70" cy="70" r="60" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" fill="transparent"
+              stroke-dasharray="376.99" stroke-dashoffset="0" class="transition-all duration-300" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timerDisplay" class="font-mono-tech text-2xl font-extrabold text-amber-50 tracking-tight">25:00</span>
+            <span id="cycleBadge" class="text-[10px] font-mono-tech text-amber-300/80 mt-0.5">CYCLE 1/4</span>
+          </div>
+        </div>
+
+        <!-- Boss Encounter Mini Box -->
+        <div class="flex-1 bg-black/40 rounded-2xl p-3 border border-amber-200/10">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-mono-tech uppercase tracking-wider text-rose-300">Focus Boss</span>
+            <button id="rerollBossBtn" class="-m-2 p-2 text-[13px] leading-none text-amber-200/60 hover:text-amber-200" title="Switch Boss" aria-label="Switch boss">🎲</button>
+          </div>
+          <div class="flex items-center gap-2 mb-2">
+            <span id="bossIcon" class="text-xl animate-float">👾</span>
+            <div class="min-w-0">
+              <div id="bossName" class="text-xs font-bold text-amber-50 truncate">Tab Overload</div>
+              <div class="text-[10px] font-mono-tech text-amber-300">+50 XP • +25 GP</div>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-black/70 rounded-full overflow-hidden border border-white/10">
+            <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start / Pause / Reset -->
+      <div class="flex items-center gap-2 mt-3">
+        <button id="startPauseBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-stone-950 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition active:scale-95 flex items-center justify-center gap-1.5">
+          <span id="startPauseIcon">▶</span>
+          <span id="startPauseText">Start Study</span>
+        </button>
+        <button id="resetTimerBtn" class="min-w-[40px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-200/15 text-amber-100 text-xs font-semibold transition active:scale-95" title="Reset Timer" aria-label="Reset timer">
+          ↺
+        </button>
+        <button id="roomViewBtn" class="min-w-[40px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-200/15 text-amber-100 text-xs font-semibold transition active:scale-95" title="Hide controls and view the room" aria-label="Hide controls and view the room">
+          🖼️
+        </button>
+      </div>
+    </div>
+
+      <!-- Spotify mini player: sits under the timer card in the page flow, so it never covers the timer or the music bar -->
+      <div id="spotifyEmbedDrawer" class="hidden w-full glass-warm rounded-2xl p-2.5 shadow-2xl border border-[#1DB954]/40 transition-all">
+        <div class="flex items-center justify-between px-1.5 pb-2">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-[#1DB954]">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            <span>Spotify Mini Player</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="openSpotifyHubFromDrawer" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100">Change</button>
+            <button id="minimizeSpotifyDrawer" aria-label="Minimize Spotify player" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center text-xs" title="Minimize Player">▾</button>
+          </div>
+        </div>
+        <div id="spotifyIframeContainer" class="w-full rounded-xl overflow-hidden bg-black/60">
+        </div>
+      </div>
+    </div>
+
+    <!-- Right-side Interactive Room Hint Pill (Desktop) -->
+    <div class="hidden lg:flex flex-col items-end gap-2 self-end mb-2 pointer-events-auto">
+      <div class="glass-pill px-3 py-1.5 rounded-full text-[11px] text-amber-100/85 flex items-center gap-2">
+        <span>✨ Tip: Click the <strong>ginger cat</strong>, <strong>desk lamp</strong>, <strong>headphones</strong>, <strong>mug</strong>, or <strong>notebook</strong> in the room!</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- COZY BOTTOM NOW-PLAYING MUSIC BAR (ALBUM COVER + PLAYBACK CONTROLLER + SPOTIFY LINK + ASMR) -->
+  <footer class="ui-layer relative z-20 w-full px-3 sm:px-5 pb-3">
+    <div class="max-w-7xl mx-auto glass-warm rounded-2xl px-3.5 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-3">
+      
+      <!-- LEFT: ALBUM COVER ART + VINYL DISC + TRACK / STATION METADATA -->
+      <div class="flex items-center gap-3.5 w-full lg:w-[30%] min-w-0">
+        <!-- Album Cover Art Container (Clickable to open Spotify & Music Hub) -->
+        <button id="albumCoverBtn" class="relative group shrink-0 focus:outline-none" title="Open Spotify & Music Hub">
+          <!-- Peeking Vinyl Disc -->
+          <div id="vinylDisc" class="vinyl-spin vinyl-paused absolute -right-2.5 top-1 w-12 h-12 rounded-full bg-gradient-to-tr from-stone-950 via-stone-800 to-stone-900 border border-amber-200/20 shadow-md flex items-center justify-center transition-transform group-hover:translate-x-1">
+            <div class="w-4 h-4 rounded-full bg-amber-400/90 border-2 border-stone-950"></div>
+          </div>
+          <!-- Square Rounded Album Cover -->
+          <div class="relative w-14 h-14 rounded-xl overflow-hidden border border-amber-200/25 shadow-lg bg-stone-900">
+            <img id="nowPlayingCover" src="" alt="Album Cover" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center">
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-bold bg-black/75 text-amber-200 px-1.5 py-0.5 rounded">HUB</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Track Title, Artist & Live Equalizer -->
+        <div class="min-w-0 flex-1 pl-1">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span id="sourceBadge" class="px-1.5 py-0.5 rounded text-[9px] font-mono-tech font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              LOFI RADIO
+            </span>
+            <!-- Equalizer Bars -->
+            <div id="eqVisualizer" class="eq-paused flex items-end gap-[2px] h-3.5 px-1">
+              <span class="eq-bar bg-amber-400" style="animation-delay: 0.0s"></span>
+              <span class="eq-bar bg-emerald-400" style="animation-delay: 0.2s"></span>
+              <span class="eq-bar bg-rose-400" style="animation-delay: 0.4s"></span>
+              <span class="eq-bar bg-amber-300" style="animation-delay: 0.15s"></span>
+            </div>
+          </div>
+          <div id="nowPlayingTitle" class="text-xs sm:text-sm font-bold text-amber-50 truncate">
+            Lofi Girl — Beats to Relax/Study
+          </div>
+          <div id="nowPlayingArtist" class="text-[11px] text-amber-200/65 truncate">
+            Warm Rhodes • 74 BPM • Cozy Study Tape
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER: SOURCE PILL + PLAYBACK TRANSPORT CONTROLS + PROGRESS SCRUBBER -->
+      <div class="flex flex-col items-center gap-1.5 w-full lg:w-[40%]">
+        <div class="flex items-center gap-1.5 sm:gap-3">
+          <!-- Source Mode Switcher Pill -->
+          <div class="flex items-center bg-black/45 p-0.5 rounded-xl border border-amber-200/10 text-[11px]">
+            <button id="switchLofiSourceBtn" class="min-h-[30px] px-2 py-1 rounded-lg whitespace-nowrap font-bold bg-amber-500/25 text-amber-200 transition">
+              📻 Radio
+            </button>
+            <button id="switchSpotifySourceBtn" class="min-h-[30px] px-2 py-1 rounded-lg whitespace-nowrap font-semibold text-amber-100/65 hover:text-white transition flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-[#1DB954]"></span>
+              <span>Spotify<span class="hidden sm:inline"> Link</span></span>
+            </button>
+          </div>
+
+          <!-- Previous Track -->
+          <button id="prevTrackBtn" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-amber-200/10 text-amber-100 flex items-center justify-center text-xs transition active:scale-90" title="Previous Track / Playlist">
+            ⏮
+          </button>
+
+          <!-- Main Play / Pause Button -->
+          <button id="mainPlayPauseBtn" class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 hover:brightness-110 text-stone-950 font-extrabold flex items-center justify-center text-sm shadow-lg shadow-amber-500/25 transition active:scale-90" title="Play / Pause or Toggle Spotify Player">
+            ▶
+          </button>
+
+          <!-- Next Track -->
+          <button id="nextTrackBtn" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-amber-200/10 text-amber-100 flex items-center justify-center text-xs transition active:scale-90" title="Next Track / Playlist">
+            ⏭
+          </button>
+
+          <!-- Toggle Mini Spotify Player Button (visible when Spotify embed is loaded) -->
+          <button id="toggleSpotifyDrawerBtn" class="hidden min-h-[30px] px-2 py-1 rounded-lg whitespace-nowrap bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/40 text-[#4ade80] text-[10px] font-bold transition" title="Show/Hide Spotify Embed Player">
+            Player ▴
+          </button>
+        </div>
+
+        <!-- Scrubber & Timestamps -->
+        <div class="flex items-center gap-2 w-full max-w-md">
+          <span id="trackCurrentTime" class="text-[10px] font-mono-tech text-amber-200/60 w-9 text-right">0:00</span>
+          <input id="trackScrubber" type="range" min="0" max="100" value="0" aria-label="Track Progress" class="cozy-slider flex-1" />
+          <span id="trackDurationTime" class="text-[10px] font-mono-tech text-amber-200/60 w-9">LIVE</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: MASTER VOLUME + ASMR SOUNDBOARD + LOCAL MP3 + PASTE LINK -->
+      <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 w-full lg:w-[30%]">
+        
+        <!-- Compact ASMR Toggles -->
+        <div class="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-xl border border-amber-200/10">
+          <button data-asmr="rain" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Rain on Window">🌧️</button>
+          <button data-asmr="vinyl" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Warm Vinyl Crackle">📀</button>
+          <button data-asmr="pencil" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Soft Pencil Writing">✏️</button>
+          <button data-asmr="night" class="asmr-btn min-w-[34px] min-h-[32px] px-1.5 py-0.5 rounded-lg text-sm sm:text-[11px] text-amber-100/70 hover:text-amber-200 transition" title="Toggle Night Crickets">🦗</button>
+        </div>
+
+        <!-- Master Volume -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-xl border border-amber-200/10">
+          <span class="text-xs">🔊</span>
+          <input id="masterVolumeSlider" type="range" min="0" max="1" step="0.02" value="0.7" aria-label="Master Volume" class="cozy-slider w-16" />
+        </div>
+
+        <!-- Local MP3 Upload -->
+        <label class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-200/15 text-[11px] font-semibold text-amber-100 cursor-pointer transition active:scale-95" title="Load local MP3/WAV audio file">
+          📂 MP3
+          <input id="localMp3Input" type="file" accept="audio/*" class="hidden" />
+        </label>
+
+        <!-- Paste Spotify Link Button (No Login) -->
+        <button id="openSpotifyHubBtn" class="px-3 py-1.5 rounded-xl bg-[#1DB954]/20 hover:bg-[#1DB954]/30 border border-[#1DB954]/50 text-[#4ade80] font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          <span id="spotifyConnectLabel">Paste Link</span>
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: SPOTIFY BY LINK & COZY AUDIO HUB (NO LOGIN REQUIRED)             -->
+  <!-- ========================================================================= -->
+  <div id="spotifyHubModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md">
+    <div class="glass-warm rounded-3xl w-full max-w-2xl modal-panel p-4 sm:p-6 flex flex-col border border-[#1DB954]/35">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3.5 border-b border-amber-200/15">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#1DB954]/20 border border-[#1DB954]/45 flex items-center justify-center text-[#1DB954]">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-amber-50">Spotify by Link & Cozy Audio Hub</h2>
+            <p class="text-xs text-amber-200/65">Paste any Spotify link to load official cover art & stream directly—no login or Premium required.</p>
+          </div>
+        </div>
+        <button id="closeSpotifyHubBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="flex items-center gap-1.5 bg-black/45 p-1 rounded-xl border border-amber-200/10 my-3.5">
+        <button data-sp-tab="instant" class="sp-tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-[#1DB954]/25 text-[#4ade80] border border-[#1DB954]/40 transition">
+          🟢 Spotify by Link (No Login)
+        </button>
+        <button data-sp-tab="stations" class="sp-tab-btn flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent transition">
+          📻 Built-in Lofi Radio & MP3
+        </button>
+      </div>
+
+      <!-- TAB 1: SPOTIFY BY LINK & SAVED / CURATED PLAYLISTS -->
+      <div id="spTab-instant" class="sp-tab-panel flex-1 overflow-y-auto space-y-4 pr-1">
+        <!-- Paste any Spotify Track / Album / Playlist URL -->
+        <div class="p-3.5 rounded-2xl bg-black/45 border border-amber-200/15">
+          <label for="spotifyUrlInput" class="block text-xs font-bold text-amber-200 mb-1.5">Paste any Spotify track, album, playlist, artist, podcast or episode link</label>
+          <form id="spotifyUrlForm" class="flex gap-2" novalidate>
+            <input id="spotifyUrlInput" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…"
+              aria-describedby="spotifyUrlError"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-base sm:text-xs text-amber-50 placeholder-amber-200/35 focus:outline-none focus:border-[#1DB954]" />
+            <button id="loadSpotifyUrlBtn" type="submit" class="px-4 py-2 rounded-xl bg-[#1DB954] hover:brightness-110 disabled:opacity-60 text-stone-950 font-extrabold text-xs shrink-0 transition active:scale-95">
+              Load Link
+            </button>
+          </form>
+          <p id="spotifyUrlError" class="hidden text-[11px] font-semibold text-rose-300 mt-1.5" role="alert"></p>
+          <p class="text-[11px] text-amber-200/55 mt-1.5">Fetches official album artwork & title onto your bottom bar, saves to your list below, and opens the mini player.</p>
+        </div>
+
+        <!-- User's Saved Spotify Links History -->
+        <div id="savedSpotifyLinksSection" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-mono-tech uppercase tracking-wider text-[#4ade80]">Your Saved Spotify Links</h3>
+            <button id="clearSavedLinksBtn" class="text-[11px] text-amber-200/50 hover:text-rose-300 transition">Clear History</button>
+          </div>
+          <div id="savedSpotifyLinksGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Curated Lofi Girl & Study Playlists -->
+        <div>
+          <h3 class="text-xs font-mono-tech uppercase tracking-wider text-amber-300/80 mb-2">Curated Study & Lofi Playlists (1-Click)</h3>
+          <div id="curatedSpotifyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BUILT-IN WEB AUDIO LOFI RADIO STATIONS & LOCAL MP3 -->
+      <div id="spTab-stations" class="sp-tab-panel hidden flex-1 overflow-y-auto space-y-3 pr-1">
+        <div class="p-3 rounded-2xl bg-black/45 border border-amber-200/15 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-amber-100">Play Local Audio File (.mp3 / .wav)</div>
+            <div class="text-[11px] text-amber-200/60">Load your own study tracks directly from your device.</div>
+          </div>
+          <label class="px-3.5 py-2 rounded-xl bg-amber-400 hover:brightness-110 text-stone-950 font-extrabold text-xs cursor-pointer shrink-0 transition active:scale-95">
+            📂 Choose File
+            <input id="modalLocalMp3Input" type="file" accept="audio/*" class="hidden" />
+          </label>
+        </div>
+
+        <p class="text-xs text-amber-200/70">Or stream zero-latency procedural Rhodes chords & swung chillhop beats:</p>
+        <div id="builtInStationsList" class="grid grid-cols-1 gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: WARDROBE & OUTFIT CUSTOMIZER                                     -->
+  <!-- ========================================================================= -->
+  <div id="wardrobeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-warm rounded-3xl w-full max-w-lg modal-panel p-4 sm:p-6 flex flex-col border border-rose-400/30">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
+        <div>
+          <h2 class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span>👗</span> Lofi Girl Wardrobe</h2>
+          <p class="text-xs text-amber-200/65">Updates live on the canvas while you study.</p>
+        </div>
+        <button id="closeWardrobeBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-4 pr-1 text-xs">
+        <div>
+          <div class="font-bold text-amber-200 mb-2">Cozy Sweater & Scarf Outfit</div>
+          <div id="outfitOptions" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <div class="font-bold text-amber-200 mb-2">Hairstyle</div>
+          <div id="hairOptions" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <div class="font-bold text-amber-200 mb-2">LOFI Headphones Color</div>
+          <div id="headphoneOptions" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <div class="font-bold text-amber-200 mb-2">Study Glasses</div>
+          <div id="glassesOptions" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: 5-TOOL STUDY & FOCUS TOOLKIT                                     -->
+  <!-- ========================================================================= -->
+  <div id="toolsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-warm rounded-3xl w-full max-w-2xl modal-panel p-4 sm:p-6 flex flex-col border border-emerald-400/30">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
+        <div>
+          <h2 class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span>🧰</span> Study & Focus Toolkit</h2>
+          <p class="text-xs text-amber-200/65">Tasks, Active Recall Flashcards, Brain Dump, Notes & Box Breathing.</p>
+        </div>
+        <button id="closeToolsBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Tool Tabs -->
+      <div class="flex flex-wrap gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10 my-3">
+        <button data-tool="tasks" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">✅ Quest Tasks</button>
+        <button data-tool="cards" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">🃏 Flashcards</button>
+        <button data-tool="dump" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">🧠 Brain Dump</button>
+        <button data-tool="notes" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">📓 Notes</button>
+        <button data-tool="breathe" class="tool-tab-btn flex-1 py-1.5 px-2 min-h-[34px] rounded-lg text-xs font-semibold text-amber-100/70 hover:text-white border border-transparent whitespace-nowrap">🌬️ Breathe</button>
+      </div>
+
+      <!-- Tool 1: Quest Tasks -->
+      <div id="toolPanel-tasks" class="tool-panel flex-1 overflow-y-auto space-y-3 pr-1">
+        <div class="flex gap-2">
+          <input id="newTaskInput" type="text" enterkeyhint="done" placeholder="Add a study task or coding milestone..."
+            class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-200/15 text-base sm:text-xs text-amber-50 focus:outline-none focus:border-emerald-400" />
+          <button id="addTaskBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-stone-950 font-extrabold text-xs">+ Add</button>
+        </div>
+        <div id="taskListContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Tool 2: Active Recall 3D Flashcards -->
+      <div id="toolPanel-cards" class="tool-panel hidden flex-1 overflow-y-auto space-y-3 pr-1">
+        <div class="flex items-center justify-between">
+          <select id="deckSelect" class="px-3 py-1.5 rounded-xl bg-black/60 border border-amber-200/20 text-base sm:text-xs text-amber-100">
+            <option value="js">Web Dev & JavaScript</option>
+            <option value="jp">Japanese Study Vocab</option>
+            <option value="focus">Focus & Neuroscience</option>
+          </select>
+          <span id="cardCounter" class="text-xs font-mono-tech text-amber-300">1 / 4</span>
+        </div>
+
+        <div id="flashcardContainer" class="perspective-1000 w-full h-44 cursor-pointer">
+          <div id="flashcardInner" class="preserve-3d relative w-full h-full">
+            <div class="backface-hidden absolute inset-0 rounded-2xl bg-black/55 border border-amber-300/25 p-5 flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-mono-tech uppercase text-amber-300/70 mb-2">QUESTION (CLICK TO FLIP)</span>
+              <div id="cardFrontText" class="text-sm sm:text-base font-bold text-amber-50"></div>
+            </div>
+            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-emerald-950/75 border border-emerald-400/40 p-5 flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-mono-tech uppercase text-emerald-300 mb-2">ANSWER</span>
+              <div id="cardBackText" class="text-xs sm:text-sm font-medium text-emerald-50"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button id="prevCardBtn" class="px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-amber-100">← Prev</button>
+          <button id="masterCardBtn" class="px-4 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-200">✓ Got It (+10 XP)</button>
+          <button id="nextCardBtn" class="px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-amber-100">Next →</button>
+        </div>
+      </div>
+
+      <!-- Tool 3: Brain Dump -->
+      <div id="toolPanel-dump" class="tool-panel hidden flex-1 overflow-y-auto space-y-3 pr-1">
+        <p class="text-xs text-amber-200/70">Park distracting thoughts here so you stay in flow. Promote them to tasks later.</p>
+        <div class="flex gap-2">
+          <input id="brainDumpInput" type="text" enterkeyhint="done" placeholder="Quick thought to park..."
+            class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-200/15 text-base sm:text-xs text-amber-50 focus:outline-none focus:border-amber-400" />
+          <button id="addDumpBtn" class="px-4 py-2 rounded-xl bg-amber-400 text-stone-950 font-extrabold text-xs">Park</button>
+        </div>
+        <div id="brainDumpList" class="space-y-2"></div>
+      </div>
+
+      <!-- Tool 4: Study Notes -->
+      <div id="toolPanel-notes" class="tool-panel hidden flex-1 flex flex-col space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-amber-200/70">Auto-saved study scratchpad</span>
+          <button id="exportNotesBtn" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/35 text-xs font-bold text-amber-200">⬇ Export .md</button>
+        </div>
+        <textarea id="studyNotesArea" rows="8" placeholder="Write formulas, code snippets, or session takeaways..."
+          class="w-full flex-1 p-3 rounded-2xl bg-black/55 border border-amber-200/15 text-base sm:text-xs text-amber-50 leading-relaxed focus:outline-none focus:border-amber-400"></textarea>
+      </div>
+
+      <!-- Tool 5: 4-4-4-4 Box Breathing Reset -->
+      <div id="toolPanel-breathe" class="tool-panel hidden flex-1 flex flex-col items-center justify-center py-4 text-center space-y-4">
+        <div id="breatheOrb" class="w-32 h-32 rounded-full bg-gradient-to-br from-emerald-400/40 to-amber-400/40 border-2 border-emerald-300/60 flex items-center justify-center transition-all duration-1000 shadow-lg">
+          <span id="breatheText" class="text-sm font-extrabold text-amber-50">Ready</span>
+        </div>
+        <p class="text-xs text-amber-200/75 max-w-xs">4s Inhale • 4s Hold • 4s Exhale • 4s Hold to reset your focus between study blocks.</p>
+        <button id="toggleBreatheBtn" class="px-5 py-2 rounded-xl bg-emerald-500 text-stone-950 font-extrabold text-xs">Start Box Breathing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: COZY ROOM SHOP                                                   -->
+  <!-- ========================================================================= -->
+  <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-warm rounded-3xl w-full max-w-lg modal-panel p-4 sm:p-6 flex flex-col border border-amber-400/30">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
+        <div>
+          <h2 class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span>🏮</span> Cozy Room Shop</h2>
+          <p class="text-xs text-amber-200/65">Spend GP earned from study sprints to decorate your desk.</p>
+        </div>
+        <button id="closeShopBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="roomShopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto py-4 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 5: ACCOUNT — LOG IN / SIGN UP, SYNC STATUS & FOCUS STATS             -->
+  <!-- ========================================================================= -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-warm rounded-3xl w-full max-w-md modal-panel p-4 sm:p-6 flex flex-col border border-emerald-400/30">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-200/15">
+        <div>
+          <h2 id="accountTitle" class="text-lg font-extrabold text-amber-50 flex items-center gap-2"><span aria-hidden="true">👤</span> Your Account</h2>
+          <p id="accountSubtitle" class="text-xs text-amber-200/65">Save your progress and focus stats on every device.</p>
+        </div>
+        <button id="closeAccountBtn" aria-label="Close" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-4 pr-1">
+        <!-- Shown when accounts can't work on this copy of the site (e.g. GitHub Pages or a plain local server) -->
+        <p id="accountUnavailable" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-100"></p>
+
+        <!-- SIGNED OUT: log in / sign up / forgot password -->
+        <section id="accountSignedOut" class="space-y-3">
+          <div class="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-amber-200/10" role="tablist" aria-label="Log in or sign up">
+            <button type="button" data-auth-tab="login" class="auth-tab-btn flex-1 min-h-[34px] rounded-lg text-xs font-bold border transition" role="tab">Log in</button>
+            <button type="button" data-auth-tab="signup" class="auth-tab-btn flex-1 min-h-[34px] rounded-lg text-xs font-bold border transition" role="tab">Sign up</button>
+          </div>
+
+          <form id="authForm" class="space-y-2.5" novalidate>
+            <div id="authNameRow" class="hidden">
+              <label for="authName" class="block text-[11px] font-bold text-amber-200 mb-1">Name <span class="font-normal text-amber-200/50">(optional)</span></label>
+              <input id="authName" type="text" autocomplete="name" maxlength="60"
+                class="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-base sm:text-sm text-amber-50 focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label for="authEmail" class="block text-[11px] font-bold text-amber-200 mb-1">Email</label>
+              <input id="authEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required
+                class="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-base sm:text-sm text-amber-50 focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div id="authPasswordRow">
+              <label for="authPassword" class="block text-[11px] font-bold text-amber-200 mb-1">Password</label>
+              <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required
+                class="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-base sm:text-sm text-amber-50 focus:outline-none focus:border-emerald-400" />
+              <p id="authPasswordHint" class="hidden text-[10px] text-amber-200/55 mt-1">At least 8 characters.</p>
+            </div>
+            <p id="authMessage" class="hidden text-[11px] font-semibold" role="alert"></p>
+            <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 hover:brightness-110 disabled:opacity-60 text-stone-950 font-extrabold text-xs uppercase tracking-wider transition active:scale-95">Log in</button>
+          </form>
+
+          <div class="flex items-center justify-between text-[11px]">
+            <button id="forgotPasswordBtn" type="button" class="text-amber-200/70 hover:text-amber-100 underline underline-offset-2">Forgot password?</button>
+            <button id="backToLoginBtn" type="button" class="hidden text-amber-200/70 hover:text-amber-100 underline underline-offset-2">Back to log in</button>
+          </div>
+
+          <div id="googleLoginRow" class="hidden space-y-2">
+            <div class="flex items-center gap-2 text-[10px] text-amber-200/45 uppercase tracking-wider"><span class="flex-1 h-px bg-amber-200/15"></span>or<span class="flex-1 h-px bg-amber-200/15"></span></div>
+            <button id="googleLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-white text-stone-900 font-bold text-xs flex items-center justify-center gap-2 hover:brightness-95 active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+              Continue with Google
+            </button>
+          </div>
+
+          <p class="text-[11px] text-amber-200/55">No account needed to study: your progress is saved on this device. Sign up to keep it on every device. Anything you've done here comes with you.</p>
+        </section>
+
+        <!-- RESET PASSWORD (after following the email link) -->
+        <section id="accountResetPassword" class="hidden space-y-2.5">
+          <p class="text-xs text-amber-100">Choose a new password for <strong id="resetEmail"></strong>.</p>
+          <form id="resetPasswordForm" class="space-y-2.5" novalidate>
+            <label for="resetPassword" class="block text-[11px] font-bold text-amber-200">New password</label>
+            <input id="resetPassword" type="password" autocomplete="new-password" minlength="8" required
+              class="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-200/15 text-base sm:text-sm text-amber-50 focus:outline-none focus:border-emerald-400" />
+            <p id="resetMessage" class="hidden text-[11px] font-semibold" role="alert"></p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-400 hover:brightness-110 text-stone-950 font-extrabold text-xs uppercase tracking-wider active:scale-95">Save new password</button>
+          </form>
+        </section>
+
+        <!-- SIGNED IN: who you are and whether it's synced -->
+        <section id="accountSignedIn" class="hidden">
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-black/45 border border-amber-200/10">
+            <div id="accountAvatar" class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/50 to-amber-500/40 border border-amber-300/35 flex items-center justify-center text-lg font-extrabold text-amber-50 shrink-0" aria-hidden="true">?</div>
+            <div class="min-w-0 flex-1">
+              <div id="accountName" class="text-sm font-bold text-amber-50 truncate"></div>
+              <div id="accountEmail" class="text-[11px] text-amber-200/65 truncate"></div>
+              <div id="syncStatus" class="text-[11px] font-semibold text-emerald-300 mt-0.5" aria-live="polite"></div>
+            </div>
+            <button id="logoutBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-200/15 text-[11px] font-bold text-amber-100 shrink-0 active:scale-95">Log out</button>
+          </div>
+        </section>
+
+        <!-- FOCUS STATS (from the account when logged in, from this device as a guest) -->
+        <section id="statsSection" class="space-y-3" aria-labelledby="statsHeading">
+          <div class="flex items-center justify-between">
+            <h3 id="statsHeading" class="text-xs font-mono-tech uppercase tracking-wider text-amber-300/85">📊 Focus Stats</h3>
+            <span id="statsSource" class="text-[10px] text-amber-200/50"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-3 rounded-2xl bg-black/45 border border-amber-200/10">
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/60">Total focus</div>
+              <div id="statTotalTime" class="font-mono-tech text-lg font-extrabold text-amber-50">0m</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-black/45 border border-amber-200/10">
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/60">Today</div>
+              <div id="statToday" class="font-mono-tech text-lg font-extrabold text-amber-50">0m</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-black/45 border border-amber-200/10">
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/60">Sessions</div>
+              <div class="font-mono-tech text-lg font-extrabold text-amber-50"><span id="statSessions">0</span> <span class="text-[11px] font-semibold text-amber-200/60">(<span id="statCompleted">0</span> finished)</span></div>
+            </div>
+            <div class="p-3 rounded-2xl bg-black/45 border border-amber-200/10">
+              <div class="text-[10px] uppercase tracking-wider text-amber-200/60">Streak</div>
+              <div class="font-mono-tech text-lg font-extrabold text-amber-50"><span id="statStreak">0</span> <span class="text-[11px] font-semibold text-amber-200/60">days</span></div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-black/45 border border-amber-200/10">
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/60 mb-2">Last 7 days</div>
+            <div id="statWeek" class="flex items-end justify-between gap-1.5 h-24" role="img" aria-label="Focus minutes for each of the last 7 days"></div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/60 mb-1.5">Recent sessions</div>
+            <ul id="statRecent" class="space-y-1.5 text-[11px]"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESTORE BUTTON SHOWN ONLY IN ROOM VIEW -->
+  <button id="showControlsBtn" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 glass-pill px-4 py-2.5 rounded-full text-xs font-bold text-amber-100 border border-amber-400/40 shadow-xl items-center gap-2 active:scale-95" aria-label="Show controls">
+    <span aria-hidden="true">🎛️</span> Show controls
+  </button>
+
+  <!-- FLOATING TOAST NOTIFICATION -->
+  <div id="cozyToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-300 w-max max-w-[calc(100vw-32px)]" role="status" aria-live="polite">
+    <div id="cozyToastText" class="glass-pill !bg-stone-950/90 px-4 py-2 rounded-2xl text-xs font-bold text-amber-200 text-center border border-amber-400/40 shadow-xl">
+      Purrr... +1 Cozy Focus!
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

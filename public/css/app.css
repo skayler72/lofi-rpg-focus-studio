@@ -1,0 +1,174 @@
+:root {
+  --amber-glow: #f59e0b;
+  --coral-warm: #fb7185;
+  --emerald-lofi: #10b981;
+  --spotify-green: #1db954;
+  --glass-warm: rgba(18, 15, 24, 0.72);
+  --glass-border: rgba(253, 224, 171, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+input, textarea {
+  user-select: text;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #0d0b14;
+  color: #fef3c7;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.glass-warm {
+  background: var(--glass-warm);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 244, 224, 0.08);
+}
+
+.glass-pill {
+  background: rgba(26, 21, 35, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(253, 224, 171, 0.14);
+}
+
+input[type="range"].cozy-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(253, 224, 171, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].cozy-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].cozy-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Spinning vinyl record peeking behind album cover */
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-spin {
+  animation: spinVinyl 6s linear infinite;
+}
+
+.vinyl-paused {
+  animation-play-state: paused;
+}
+
+/* Live equalizer bars */
+@keyframes eqBounce {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+.eq-bar {
+  width: 3px;
+  border-radius: 999px;
+  animation: eqBounce 0.85s ease-in-out infinite;
+}
+.eq-paused .eq-bar {
+  animation-play-state: paused;
+  height: 4px !important;
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flipped {
+  transform: rotateY(180deg);
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.animate-float {
+  animation: floatGentle 3.8s ease-in-out infinite;
+}
+
+/* Room view: fade the panels out so the illustrated room can be seen and tapped */
+.ui-layer {
+  transition: opacity 0.35s ease;
+}
+body.room-view .ui-layer {
+  opacity: 0;
+  pointer-events: none !important;
+}
+body.room-view .ui-layer * {
+  pointer-events: none !important;
+}
+body.room-view {
+  overflow: hidden;
+}
+#showControlsBtn {
+  display: none;
+}
+body.room-view #showControlsBtn {
+  display: flex;
+}
+
+/* Popup height: dvh follows the phone's visible area (vh includes the hidden URL bar) */
+.modal-panel {
+  max-height: 88vh;
+  max-height: 88dvh;
+}
+
+/* Keep the page behind an open popup from scrolling */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(18, 15, 24, 0.4);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.32);
+  border-radius: 8px;
+}

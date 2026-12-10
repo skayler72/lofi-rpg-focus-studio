@@ -1,0 +1,15 @@
+{
+  "name": "lofi-rpg-focus-studio",
+  "private": true,
+  "type": "module",
+  "description": "Lofi study & RPG focus studio with accounts and saved progress on Netlify",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.4"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.25.0"
+  }
+}
